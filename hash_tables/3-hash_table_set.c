@@ -1,6 +1,36 @@
 #include "hash_tables.h"
 
 /**
+ * create_node - Creates a new hash node
+ * @key: The key
+ * @value: The value
+ *
+ * Return: Pointer to the node or NULL
+ */
+static hash_node_t *create_node(const char *key, const char *value)
+{
+	hash_node_t *node;
+
+	node = malloc(sizeof(hash_node_t));
+	if (node == NULL)
+		return (NULL);
+
+	node->key = strdup(key);
+	node->value = strdup(value);
+
+	if (node->key == NULL || node->value == NULL)
+	{
+		free(node->key);
+		free(node->value);
+		free(node);
+		return (NULL);
+	}
+
+	node->next = NULL;
+	return (node);
+}
+
+/**
  * hash_table_set - Adds or updates an element in a hash table
  * @ht: The hash table
  * @key: The key
@@ -19,15 +49,15 @@ int hash_table_set(hash_table_t *ht, const char *key, const char *value)
 		return (0);
 
 	index = key_index((const unsigned char *)key, ht->size);
-	value_copy = strdup(value);
-	if (value_copy == NULL)
-		return (0);
-
 	node = ht->array[index];
+
 	while (node != NULL)
 	{
 		if (strcmp(node->key, key) == 0)
 		{
+			value_copy = strdup(value);
+			if (value_copy == NULL)
+				return (0);
 			free(node->value);
 			node->value = value_copy;
 			return (1);
@@ -35,25 +65,12 @@ int hash_table_set(hash_table_t *ht, const char *key, const char *value)
 		node = node->next;
 	}
 
-	node = malloc(sizeof(hash_node_t));
+	node = create_node(key, value);
 	if (node == NULL)
-	{
-		free(value_copy);
 		return (0);
-	}
 
-	node->key = strdup(key);
-	if (node->key == NULL)
-	{
-		free(value_copy);
-		free(node);
-		return (0);
-	}
-
-	node->value = value_copy;
 	node->next = ht->array[index];
 	ht->array[index] = node;
-
 	return (1);
 }
 
